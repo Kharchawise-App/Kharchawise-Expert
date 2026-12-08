@@ -1,0 +1,233 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENT
+  PROFESSIONAL
+  ADMIN
+}
+
+enum ProfessionType {
+  CHARTERED_ACCOUNTANT
+  ACCOUNTANT
+  TAX_CONSULTANT
+  AUDITOR
+  COMPANY_SECRETARY
+  GST_PRACTITIONER
+  OTHER
+}
+
+enum VerificationStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum DocumentType {
+  LICENSE
+  CERTIFICATE
+  MEMBERSHIP
+  ID_PROOF
+  OTHER
+}
+
+enum DocumentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum BookingStatus {
+  REQUESTED
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  COMPLETED
+}
+
+enum Availability {
+  WEEKDAYS
+  WEEKENDS
+  FLEXIBLE
+  BY_APPOINTMENT
+}
+
+model User {
+  id                String         @id @default(cuid())
+  email             String         @unique
+  passwordHash      String
+  name              String
+  phone             String?
+  role              Role
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  professional      Professional?
+  adminProfile      AdminProfile?
+  clientBookings    Booking[]      @relation("ClientBookings")
+  reviews           Review[]
+  reviewedDocuments Document[]     @relation("DocumentReviews")
+  notifications     Notification[]
+
+  @@map("users")
+}
+
+model AdminProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String   @default("Platform administrator")
+  createdAt DateTime @default(now())
+
+  @@map("admin_profiles")
+}
+
+model Professional {
+  id               String             @id @default(cuid())
+  userId           String             @unique
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug             String             @unique
+  professionType   ProfessionType
+  firmName         String?
+  membershipNumber String?
+  headline         String
+  bio              String             @default("")
+  experienceYears  Int                @default(0)
+  city             String
+  state            String
+  consultationFee  Int?
+  hourlyRate       Int?
+  availability     Availability       @default(BY_APPOINTMENT)
+  languages        String[]           @default([])
+  specializations  String[]           @default([])
+  status           VerificationStatus @default(DRAFT)
+  rejectionReason  String?
+  submittedAt      DateTime?
+  verifiedAt       DateTime?
+  ratingAverage    Float              @default(0)
+  reviewCount      Int                @default(0)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  qualifications   Qualification[]
+  documents        Document[]
+  services         Service[]
+  bookings         Booking[]
+  reviews          Review[]
+
+  @@index([status, city])
+  @@index([professionType, status])
+  @@index([ratingAverage])
+  @@map("professionals")
+}
+
+model Qualification {
+  id             String       @id @default(cuid())
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  title          String
+  institution    String
+  year           Int
+  credentialId   String?
+
+  @@index([professionalId])
+  @@map("qualifications")
+}
+
+model Document {
+  id             String         @id @default(cuid())
+  professionalId String
+  professional   Professional   @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  type           DocumentType
+  fileName       String
+  storageKey     String
+  mimeType       String
+  sizeBytes      Int
+  status         DocumentStatus @default(PENDING)
+  reviewNote     String?
+  reviewedById   String?
+  reviewedBy     User?          @relation("DocumentReviews", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime       @default(now())
+  reviewedAt     DateTime?
+
+  @@index([professionalId, status])
+  @@map("documents")
+}
+
+model Service {
+  id              String       @id @default(cuid())
+  professionalId  String
+  professional    Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  name            String
+  description     String
+  price           Int
+  durationMinutes Int
+  active          Boolean      @default(true)
+  bookings        Booking[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([professionalId, active])
+  @@map("services")
+}
+
+model Booking {
+  id             String        @id @default(cuid())
+  reference      String        @unique
+  clientId       String
+  client         User          @relation("ClientBookings", fields: [clientId], references: [id], onDelete: Restrict)
+  professionalId String
+  professional   Professional  @relation(fields: [professionalId], references: [id], onDelete: Restrict)
+  serviceId      String?
+  service        Service?      @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  scheduledAt    DateTime
+  message        String
+  status         BookingStatus @default(REQUESTED)
+  statusNote     String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  review         Review?
+
+  @@index([clientId, status])
+  @@index([professionalId, status])
+  @@index([status, scheduledAt])
+  @@map("bookings")
+}
+
+model Review {
+  id             String       @id @default(cuid())
+  bookingId      String       @unique
+  booking        Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  clientId       String
+  client         User         @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  rating         Int
+  comment        String
+  createdAt      DateTime     @default(now())
+
+  @@index([professionalId])
+  @@map("reviews")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type      String
+  subject   String
+  body      String
+  toEmail   String
+  sent      Boolean  @default(false)
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("notifications")
+}

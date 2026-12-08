@@ -1,0 +1,33 @@
+services:
+  app:
+    build: .
+    container_name: kharchawise-experts
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./storage:/app/storage
+
+  # Local PostgreSQL is unused. The app uses the hosted database in DATABASE_URL.
+  # postgres:
+  #   image: postgres:16-alpine
+  #   container_name: kharchawise-experts-db
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_USER: kharcha
+  #     POSTGRES_PASSWORD: kharcha
+  #     POSTGRES_DB: experts
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - experts_pg:/var/lib/postgresql/data
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U kharcha -d experts"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 12
+
+# volumes:
+#   experts_pg:
