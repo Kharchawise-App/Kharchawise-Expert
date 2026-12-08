@@ -96,7 +96,7 @@ export async function decideProfessional(
     where: { id },
     include: {
       user: true,
-      documents: true,
+      documents: { select: { status: true } },
     },
   });
   if (!professional) throw new AppError("That professional was not found.", 404);

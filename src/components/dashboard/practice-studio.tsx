@@ -331,7 +331,7 @@ function DocumentManager({
   return (
     <section className={`${cardClass} p-5 sm:p-6`}>
       <h2 className="font-serif text-2xl">Licences and certificates</h2>
-      <p className="mt-2 text-sm leading-6 text-muted">PDF, JPG, PNG, or WebP. Up to 5 MB. These files are visible to you and to admins, not to the public.</p>
+      <p className="mt-2 text-sm leading-6 text-muted">PDF, JPG, PNG, or WebP. Up to 4 MB. These files are visible to you and to admins, not to the public.</p>
       <ul className="mt-4 grid gap-3">
         {practice.documents.length === 0 ? <li className="text-sm text-muted">No documents uploaded yet.</li> : null}
         {practice.documents.map((document) => (

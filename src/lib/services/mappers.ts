@@ -91,7 +91,17 @@ export function toPublicProfessional(record: PublicRecord): PublicProfessional {
 const practiceInclude = {
   qualifications: { orderBy: { year: "desc" as const } },
   services: { where: { active: true }, orderBy: { createdAt: "asc" as const } },
-  documents: { orderBy: { createdAt: "desc" as const } },
+  documents: {
+    orderBy: { createdAt: "desc" as const },
+    select: {
+      id: true,
+      type: true,
+      fileName: true,
+      status: true,
+      reviewNote: true,
+      createdAt: true,
+    },
+  },
 } satisfies Prisma.ProfessionalInclude;
 
 export type PracticeRecord = Prisma.ProfessionalGetPayload<{ include: typeof practiceInclude }>;

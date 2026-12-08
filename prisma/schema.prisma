@@ -147,6 +147,8 @@ model Document {
   type           DocumentType
   fileName       String
   storageKey     String
+  /// File bytes. Vercel cannot persist uploads on disk.
+  content        Bytes?
   mimeType       String
   sizeBytes      Int
   status         DocumentStatus @default(PENDING)
