@@ -1,5 +1,5 @@
 import "server-only";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
@@ -10,7 +10,7 @@ import { deliverAll, opsAddress } from "@/lib/email/mailer";
 import { documentTypeLabel } from "@/lib/constants";
 import { getOwnPractice } from "@/lib/services/professional.service";
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 const ALLOWED = new Map<string, string>([
   ["application/pdf", "pdf"],
   ["image/jpeg", "jpg"],
@@ -50,15 +50,12 @@ export async function uploadDocument(actor: Actor, form: FormData) {
   if (!(file instanceof File) || file.size === 0) {
     throw new AppError("Choose a PDF or image to upload.");
   }
-  if (file.size > MAX_BYTES) throw new AppError("Upload a file smaller than 5 MB.");
+  if (file.size > MAX_BYTES) throw new AppError("Upload a file smaller than 4 MB.");
   const extension = ALLOWED.get(file.type);
   if (!extension) throw new AppError("Upload a PDF, JPG, PNG, or WebP file.");
 
-  const storageKey = path.posix.join(professional.id, `${randomUUID()}.${extension}`);
-  const absolute = path.join(storageRoot(), ...storageKey.split("/"));
-  await mkdir(path.dirname(absolute), { recursive: true });
-  const bytes = Buffer.from(await file.arrayBuffer());
-  await writeFile(absolute, bytes);
+  const storageKey = path.posix.join("db", professional.id, `${randomUUID()}.${extension}`);
+  const bytes = new Uint8Array(await file.arrayBuffer());
 
   await prisma.document.create({
     data: {
@@ -66,6 +63,7 @@ export async function uploadDocument(actor: Actor, form: FormData) {
       type: typeResult.data,
       fileName: safeFileName(file.name),
       storageKey,
+      content: bytes,
       mimeType: file.type,
       sizeBytes: file.size,
     },
@@ -106,6 +104,14 @@ export async function readDocumentFile(actor: Actor, documentId: string) {
   });
   const allowed = document && (actor.role === "ADMIN" || document.professional.userId === actor.id);
   if (!document || !allowed) throw new AppError("That document was not found.", 404);
+
+  if (document.content) {
+    return {
+      bytes: Buffer.from(document.content),
+      mimeType: document.mimeType,
+      fileName: document.fileName.replace(/["\r\n]/g, ""),
+    };
+  }
 
   const absolute = path.join(storageRoot(), ...document.storageKey.split("/"));
   const root = storageRoot();
