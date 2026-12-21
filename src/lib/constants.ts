@@ -8,6 +8,14 @@ export const PROFESSION_TYPES = [
       "ICAN-qualified Chartered Accountants for tax, audit, compliance, and business advisory.",
   },
   {
+    value: "SEMI_QUALIFIED_CA",
+    label: "Semi-qualified CA",
+    plural: "Semi-qualified CAs",
+    slug: "semi-qualified-cas",
+    description:
+      "CA students and part-qualified accountants for bookkeeping, tax filing, and compliance support.",
+  },
+  {
     value: "ACCOUNTANT",
     label: "Accountant",
     plural: "Accountants",
