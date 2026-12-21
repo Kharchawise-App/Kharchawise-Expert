@@ -102,10 +102,10 @@ export async function decideProfessional(
   if (!professional) throw new AppError("That professional was not found.", 404);
 
   if (input.decision === "APPROVED") {
-    const approvedDocs = professional.documents.filter((document) => document.status === "APPROVED");
+    // Documents are optional for now; any that were uploaded must still be reviewed first.
     const pendingDocs = professional.documents.filter((document) => document.status === "PENDING");
-    if (approvedDocs.length === 0 || pendingDocs.length > 0) {
-      throw new AppError("Accept every uploaded document before approving the profile.");
+    if (pendingDocs.length > 0) {
+      throw new AppError("Accept or reject every uploaded document before approving the profile.");
     }
   }
 

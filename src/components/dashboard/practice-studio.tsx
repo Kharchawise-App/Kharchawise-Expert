@@ -29,7 +29,7 @@ export function PracticeStudio({ initial }: { initial: PracticeData }) {
     { ok: practice.specializations.length > 0, label: "At least one specialisation" },
     { ok: practice.qualifications.some((item) => item.title && item.institution && item.year), label: "At least one qualification" },
     { ok: practice.services.length > 0, label: "At least one service with a fee" },
-    { ok: practice.documents.length > 0, label: "A licence, certificate, or membership file" },
+    { ok: practice.documents.length > 0, label: "A licence, certificate, or membership file (optional)", optional: true },
   ];
 
   async function run(label: string, task: () => Promise<{ practice: PracticeData }>, success: string) {
@@ -81,7 +81,7 @@ export function PracticeStudio({ initial }: { initial: PracticeData }) {
         <ul className="mt-4 grid gap-2 text-sm">
           {checks.map((check) => (
             <li key={check.label} className={check.ok ? "text-ok" : "text-muted"}>
-              {check.ok ? "Done" : "Still needed"} · {check.label}
+              {check.ok ? "Done" : "optional" in check ? "Optional" : "Still needed"} · {check.label}
             </li>
           ))}
         </ul>
@@ -110,7 +110,7 @@ export function PracticeStudio({ initial }: { initial: PracticeData }) {
         <section className={`${cardClass} p-5`}>
           <h2 className="font-serif text-2xl">Submit for review</h2>
           <p className="mt-2 text-sm leading-6 text-muted">
-            An admin checks the uploaded document before the profile appears in search.
+            An admin reviews the profile, and any uploaded documents, before it appears in search.
           </p>
           <button
             type="button"

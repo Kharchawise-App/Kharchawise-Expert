@@ -144,7 +144,6 @@ export async function submitForReview(actor: Actor) {
   if (current.specializations.length === 0) problems.push("Choose at least one specialisation.");
   if (current.qualifications.length === 0) problems.push("Add at least one qualification.");
   if (current.services.length === 0) problems.push("Add at least one service and fee.");
-  if (current.documents.length === 0) problems.push("Upload a licence, certificate, or membership document.");
   if (problems.length) {
     throw new AppError(problems[0], 400, { form: problems.join(" ") });
   }
