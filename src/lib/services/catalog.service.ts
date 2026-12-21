@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { Prisma, ProfessionType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { publicInclude, toPublicProfessional, toSummary } from "@/lib/services/mappers";
@@ -63,13 +64,14 @@ export async function listFeatured(): Promise<ProfessionalSummary[]> {
   return records.map(toSummary);
 }
 
-export async function getPublicProfessional(slug: string): Promise<PublicProfessional | null> {
+// Wrapped in cache() so generateMetadata and the page share one query per request.
+export const getPublicProfessional = cache(async (slug: string): Promise<PublicProfessional | null> => {
   const record = await prisma.professional.findFirst({
     where: { slug, status: "APPROVED" },
     include: publicInclude,
   });
   return record ? toPublicProfessional(record) : null;
-}
+});
 
 export async function listApprovedSlugs() {
   return prisma.professional.findMany({

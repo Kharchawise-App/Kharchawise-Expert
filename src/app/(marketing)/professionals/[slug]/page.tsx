@@ -49,6 +49,8 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ s
   const city = cityByName(professional.city);
   const session = await readSession();
   const url = absoluteUrl(`/professionals/${professional.slug}`);
+  const bio = professional.bio?.trim();
+  const hasAbout = Boolean(bio || professional.membershipNumber);
 
   return (
     <article className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -122,56 +124,66 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ s
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="order-2 grid gap-8 lg:order-1">
-          <section>
-            <h2 className="font-serif text-3xl">About</h2>
-            <p className="mt-3 whitespace-pre-wrap leading-7 text-ink/90">{professional.bio}</p>
-            {professional.membershipNumber ? (
-              <p className="mt-3 text-sm text-muted">Membership number: {professional.membershipNumber}</p>
-            ) : null}
-          </section>
-          <section>
-            <h2 className="font-serif text-3xl">Services and fees</h2>
-            <ul className="mt-4 grid gap-3">
-              {professional.services.map((service) => (
-                <li key={service.id} className={`${cardClass} p-4`}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-lg font-semibold">{service.name}</h3>
-                    <p className="font-semibold text-forest">{formatNpr(service.price)}</p>
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-muted">{service.description}</p>
-                  <p className="mt-2 text-sm">{formatDuration(service.durationMinutes)}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section>
-            <h2 className="font-serif text-3xl">Qualifications</h2>
-            <ul className="mt-4 grid gap-3">
-              {professional.qualifications.map((item) => (
-                <li key={item.id} className="rounded-2xl border border-line bg-card px-4 py-3">
-                  <p className="font-semibold">{item.title}</p>
-                  <p className="text-sm text-muted">
-                    {item.institution} · {item.year}
-                    {item.credentialId ? ` · ${item.credentialId}` : ""}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section>
-            <h2 className="font-serif text-3xl">Languages and focus</h2>
-            <p className="mt-3 text-sm leading-6">Languages: {professional.languages.join(", ") || "Not listed"}</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {professional.specializations.map((item) => (
-                <li key={item} className="rounded-full bg-white px-3 py-1 text-sm">{item}</li>
-              ))}
-            </ul>
-          </section>
-          <section>
-            <h2 className="font-serif text-3xl">Reviews</h2>
-            {professional.reviews.length === 0 ? (
-              <p className="mt-3 text-muted">No reviews yet. Ratings appear after a completed booking.</p>
-            ) : (
+          {hasAbout ? (
+            <section>
+              <h2 className="font-serif text-3xl">About</h2>
+              {bio ? <p className="mt-3 whitespace-pre-wrap leading-7 text-ink/90">{bio}</p> : null}
+              {professional.membershipNumber ? (
+                <p className="mt-3 text-sm text-muted">Membership number: {professional.membershipNumber}</p>
+              ) : null}
+            </section>
+          ) : null}
+          {professional.services.length > 0 ? (
+            <section>
+              <h2 className="font-serif text-3xl">Services and fees</h2>
+              <ul className="mt-4 grid gap-3">
+                {professional.services.map((service) => (
+                  <li key={service.id} className={`${cardClass} p-4`}>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="text-lg font-semibold">{service.name}</h3>
+                      <p className="font-semibold text-forest">{formatNpr(service.price)}</p>
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-muted">{service.description}</p>
+                    <p className="mt-2 text-sm">{formatDuration(service.durationMinutes)}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {professional.qualifications.length > 0 ? (
+            <section>
+              <h2 className="font-serif text-3xl">Qualifications</h2>
+              <ul className="mt-4 grid gap-3">
+                {professional.qualifications.map((item) => (
+                  <li key={item.id} className="rounded-2xl border border-line bg-card px-4 py-3">
+                    <p className="font-semibold">{item.title}</p>
+                    <p className="text-sm text-muted">
+                      {item.institution} · {item.year}
+                      {item.credentialId ? ` · ${item.credentialId}` : ""}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {professional.languages.length > 0 || professional.specializations.length > 0 ? (
+            <section>
+              <h2 className="font-serif text-3xl">Languages and focus</h2>
+              {professional.languages.length > 0 ? (
+                <p className="mt-3 text-sm leading-6">Languages: {professional.languages.join(", ")}</p>
+              ) : null}
+              {professional.specializations.length > 0 ? (
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {professional.specializations.map((item) => (
+                    <li key={item} className="rounded-full bg-white px-3 py-1 text-sm">{item}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </section>
+          ) : null}
+          {professional.reviews.length > 0 ? (
+            <section>
+              <h2 className="font-serif text-3xl">Reviews</h2>
               <ul className="mt-4 grid gap-3">
                 {professional.reviews.map((review) => (
                   <li key={review.id} className={`${cardClass} p-4`}>
@@ -181,8 +193,8 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ s
                   </li>
                 ))}
               </ul>
-            )}
-          </section>
+            </section>
+          ) : null}
           <nav aria-label="Related" className="text-sm">
             <p className="font-semibold">More professionals</p>
             <div className="mt-2 flex flex-wrap gap-3">
